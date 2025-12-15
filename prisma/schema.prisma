@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Syllabus {
+  id           String    @id @default(cuid())
+  teacherId    String     // comes from POST request
+
+  // School fields
+  subjectName  String
+  className    String       // Example: "Class 6", "Class 10"
+  board        String       // CBSE / ICSE / STATE / IB
+  term         String       // Term 1 / Term 2 / Annual
+  academicYear String
+
+  overview     String?
+  objectives   String?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  units        Unit[]
+}
+
+model Unit {
+  id            String   @id @default(cuid())
+  syllabusId    String
+
+  title         String
+  description   String?
+  teachingHours Int?
+
+  // Relations
+  syllabus      Syllabus @relation(fields: [syllabusId], references: [id])
+  topics        Topic[]
+}
+
+model Topic {
+  id        String   @id @default(cuid())
+  unitId    String
+
+  topicName String
+
+  // Relations
+  unit      Unit @relation(fields: [unitId], references: [id])
+}
